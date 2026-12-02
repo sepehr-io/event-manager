@@ -1,0 +1,6 @@
+doc1|Antony found Julius Caesar dead, he wept when Brutus slain
+doc2|Caesar was killed by Brutus and others
+doc3|A storm and a ship and an island
+doc4|I did enact Julius Caesar I was killed; Brutus killed me
+doc5|A moor and a handkerchief
+doc6|A king and three witches
