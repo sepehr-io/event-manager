@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Report | Event Manager{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'events:detail' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>{{ event.title }}</a>
+<header class="page-head">
+  <div>
+    <h1>Report and attendees</h1>
+    <p class="lead">{{ event.start_at|date:"l, F j, Y" }} at {{ event.start_at|date:"H:i" }}</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'registrations:check_in' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Open check-in</a>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Confirmed</div><div class="stat-value">{{ stats.confirmed }} <small>of {{ event.capacity }}</small></div></div>
+  <div class="stat"><div class="stat-label">On the waitlist</div><div class="stat-value">{{ stats.waitlisted }}</div></div>
+  <div class="stat"><div class="stat-label">Checked in</div><div class="stat-value">{{ stats.checked_in }}</div></div>
+  <div class="stat"><div class="stat-label">Average rating</div><div class="stat-value">{% if stats.avg_rating %}{{ stats.avg_rating|floatformat:1 }} <small>of 5</small>{% else %}-{% endif %}</div></div>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>User</th><th>Email</th><th>Status</th><th>Checked in</th></tr></thead>
+    <tbody>
+    {% for r in attendees %}
+      <tr>
+        <td><strong>{{ r.user.username }}</strong></td>
+        <td>{{ r.user.email }}</td>
+        <td><span class="pill pill-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td>{% if r.ticket.checked_in_at %}{{ r.ticket.checked_in_at|date:"H:i" }}{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="muted">No registrations yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

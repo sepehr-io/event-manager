@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Event Manager{% endblock %}
+{% block content %}
+{% with view_name=request.resolver_match.url_name %}
+{% if view_name == 'login' or view_name == 'signup' %}
+<section class="auth">
+  <aside class="auth-aside">
+    <h2>{% if view_name == 'login' %}Welcome back{% else %}Your seat is one tap away{% endif %}</h2>
+    <ul class="auth-points">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Find workshops and talks near you</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Register in seconds and get a QR ticket</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Show the code at the door and walk in</li>
+    </ul>
+    <svg class="auth-deco" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ticket"/></svg>
+  </aside>
+
+  <div class="auth-main">
+    <h1>{{ title }}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions">
+        <button class="btn btn-primary btn-block">{{ submit|default:"Save changes" }}</button>
+      </div>
+    </form>
+    <p class="form-foot">
+      {% if view_name == 'login' %}
+        New here? <a href="{% url 'accounts:signup' %}">Create an account</a>
+      {% elif footer_link %}
+        <a href="{{ footer_link.url }}">{{ footer_link.text }}</a>
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% else %}
+<section class="form-page">
+  <div class="form-card">
+    <h1>{{ title }}</h1>
+    <form method="post" novalidate {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions">
+        <button class="btn btn-primary">{{ submit|default:"Save changes" }}</button>
+        <a class="btn btn-quiet" href="javascript:history.back()">Cancel</a>
+      </div>
+    </form>
+    {% if footer_link %}<p class="form-foot"><a href="{{ footer_link.url }}">{{ footer_link.text }}</a></p>{% endif %}
+    {% if extra_template %}{% include extra_template %}{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

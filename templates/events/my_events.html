@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My events | Event Manager{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>My events</h1>
+    <p class="lead">Drafts, published events and the ones that are over.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'events:create' %}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New event</a>
+</header>
+
+{% if events %}
+<ul class="rows">
+  {% for e in events %}
+  <li class="row-card">
+    <div class="leaf"><span>{{ e.start_at|date:"M" }}</span><strong>{{ e.start_at|date:"j" }}</strong></div>
+    <div>
+      <a class="row-title" href="{% url 'events:detail' e.slug %}">{{ e.title }}</a>
+      <p class="row-sub">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ e.start_at|date:"H:i" }}</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>{{ e.confirmed_count }} of {{ e.capacity }} confirmed</span>
+      </p>
+    </div>
+    <div class="row-side">
+      <span class="pill pill-{{ e.status }}">{{ e.get_status_display }}</span>
+      <div class="row-actions">
+        <a class="btn btn-ghost btn-sm" href="{% url 'events:report' e.slug %}">Report</a>
+        <a class="btn btn-ghost btn-sm" href="{% url 'registrations:check_in' e.slug %}">Check-in</a>
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+  <h2>You have not created any events yet</h2>
+  <p>Start with a draft. You can publish it when the details are ready.</p>
+  <a class="btn btn-primary" href="{% url 'events:create' %}">Create your first event</a>
+</div>
+{% endif %}
+{% endblock %}

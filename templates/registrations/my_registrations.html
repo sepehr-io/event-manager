@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My registrations | Event Manager{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>My registrations</h1>
+    <p class="lead">Your tickets, waitlist spots and past events in one place.</p>
+  </div>
+</header>
+
+{% if registrations %}
+<ul class="rows">
+  {% for r in registrations %}
+  <li class="row-card">
+    <div class="leaf"><span>{{ r.event.start_at|date:"M" }}</span><strong>{{ r.event.start_at|date:"j" }}</strong></div>
+    <div>
+      <a class="row-title" href="{% url 'events:detail' r.event.slug %}">{{ r.event.title }}</a>
+      <p class="row-sub">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ r.event.start_at|date:"D, H:i" }}</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ r.event.location }}</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>{% if r.price_paid == 0 %}Free{% else %}{{ r.price_paid|floatformat:"-2g" }}{% endif %}</span>
+      </p>
+    </div>
+    <div class="row-side">
+      <span class="pill pill-{{ r.status }}">{{ r.get_status_display }}</span>
+      <div class="row-actions">
+        {% if r.status == 'confirmed' %}
+          <a class="btn btn-primary btn-sm" href="{% url 'registrations:ticket' r.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Ticket</a>
+        {% endif %}
+        {% if r.status == 'confirmed' and r.event.has_ended and not r.review %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'reviews:create' r.pk %}">Write a review</a>
+        {% endif %}
+        {% if r.status != 'cancelled' and r.event.start_at > now %}
+          <form method="post" action="{% url 'registrations:cancel' r.pk %}" onsubmit="return confirm('Cancel this registration?');">
+            {% csrf_token %}<button class="btn btn-danger btn-sm">Cancel</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>
+  <h2>You have not registered for any event yet</h2>
+  <p>Browse what is coming up and pick something that interests you.</p>
+  <a class="btn btn-primary" href="{% url 'events:list' %}">Browse events</a>
+</div>
+{% endif %}
+{% endblock %}

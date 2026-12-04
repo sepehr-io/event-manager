@@ -1,0 +1,9 @@
+<div class="role-box">
+  <p>Your role: <span class="pill pill-published">{{ user.get_role_display }}</span></p>
+  {% if user.role == 'attendee' %}
+    <form method="post" action="{% url 'accounts:become_organizer' %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm">Become an organizer</button>
+    </form>
+  {% endif %}
+</div>

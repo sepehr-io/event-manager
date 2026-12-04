@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Discount codes | Event Manager{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'events:detail' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>{{ event.title }}</a>
+<header class="page-head">
+  <div>
+    <h1>Discount codes</h1>
+    <p class="lead">Attendees enter a code when they register.</p>
+  </div>
+</header>
+
+<div class="split">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Valid until</th></tr></thead>
+      <tbody>
+      {% for c in codes %}
+        <tr>
+          <td><span class="code-chip">{{ c.code }}</span></td>
+          <td>{{ c.percent }}%</td>
+          <td>{{ c.used_count }} of {{ c.max_uses }}</td>
+          <td>{{ c.valid_until|date:"M j, Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">No codes yet. Create the first one on the right.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="side-card">
+    <h2>New code</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions"><button class="btn btn-primary btn-block">Create code</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

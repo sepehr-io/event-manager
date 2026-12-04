@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Events | Event Manager{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find your next event</h1>
+  <p class="lead">Workshops, talks and meetups. Pick one, register, and show your ticket at the door.</p>
+
+  <form class="search" method="get" role="search">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <label class="sr-only" for="q">Search events by title</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Search by title" autocomplete="off">
+    {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
+    <button class="btn btn-primary">Search</button>
+  </form>
+</section>
+
+<nav class="chips" aria-label="Categories">
+  <a class="chip{% if not cat %} is-active{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">All</a>
+  {% for c in categories %}
+    <a class="chip{% if c.slug == cat %} is-active{% endif %}" href="?category={{ c.slug|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ c.name }}</a>
+  {% endfor %}
+</nav>
+
+{% if not page.object_list %}
+  <div class="empty">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <h2>No events found</h2>
+    <p>Try a different title, or clear the filters to see everything that is open.</p>
+    <a class="btn btn-ghost" href="{% url 'events:list' %}">Clear filters</a>
+  </div>
+{% else %}
+  <div class="grid-events">
+    {% for event in page %}
+    <a class="ev-card" href="{% url 'events:detail' event.slug %}">
+      {% if event.banner %}
+        <div class="ev-media">
+          <img src="{{ event.banner.url }}" alt="" loading="lazy">
+          <div class="date-chip"><span>{{ event.start_at|date:"M" }}</span><strong>{{ event.start_at|date:"j" }}</strong></div>
+        </div>
+      {% else %}
+        <div class="ev-media tone-{% include 'partials/tone.html' %}">
+          <div class="leaf-big"><span>{{ event.start_at|date:"F" }}</span><strong>{{ event.start_at|date:"j" }}</strong></div>
+        </div>
+      {% endif %}
+      <div class="ev-body">
+        <div class="ev-tags">
+          <span class="tag">{{ event.category.name }}</span>
+          {% if event.has_ended %}<span class="pill pill-finished">Finished</span>{% endif %}
+        </div>
+        <h2 class="ev-title">{{ event.title }}</h2>
+        <ul class="meta">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>{{ event.start_at|date:"D, M j" }} at {{ event.start_at|date:"H:i" }}</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ event.location }}</li>
+        </ul>
+        <div class="ev-foot">
+          <span class="price">{% if event.price == 0 %}Free{% else %}{{ event.price|floatformat:"-2g" }}{% endif %}</span>
+          {% with left=event.seats_left %}
+            {% if event.has_ended %}
+            {% elif left == 0 %}<span class="pill pill-waitlisted">Waitlist open</span>
+            {% else %}<span class="pill pill-confirmed">{{ left }} seat{{ left|pluralize }} left</span>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}
+    <a class="btn btn-ghost btn-sm" href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}&category={{ cat|urlencode }}">Previous</a>
+  {% else %}<span></span>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="btn btn-ghost btn-sm" href="?page={{ page.next_page_number }}&q={{ q|urlencode }}&category={{ cat|urlencode }}">Next</a>
+  {% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

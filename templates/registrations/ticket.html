@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Ticket: {{ registration.event.title }} | Event Manager{% endblock %}
+{% block content %}
+<div class="ticket-page">
+  <a class="back-link" href="{% url 'registrations:mine' %}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>My registrations</a>
+  <div class="ticket">
+    <div class="tk-top">
+      <h1>{{ registration.event.title }}</h1>
+      <ul class="meta">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>{{ registration.event.start_at|date:"l, F j, Y" }}</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ registration.event.start_at|date:"H:i" }} to {{ registration.event.end_at|date:"H:i" }}</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ registration.event.location }}</li>
+      </ul>
+      <div class="holder">
+        <span>Ticket holder</span>
+        <strong>{{ registration.user.get_full_name|default:registration.user.username }}</strong>
+      </div>
+    </div>
+    <div class="tk-bottom">
+      <img class="qr" src="{% url 'registrations:ticket_qr' ticket.code %}" alt="QR code for ticket {{ ticket.code }}">
+      <p class="ticket-code">{{ ticket.code }}</p>
+      {% if ticket.is_checked_in %}
+        <span class="pill pill-finished">Used on {{ ticket.checked_in_at|date:"M j, H:i" }}</span>
+      {% else %}
+        <span class="pill pill-confirmed">Valid</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

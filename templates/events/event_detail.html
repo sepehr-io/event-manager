@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} | Event Manager{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'events:list' %}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All events</a>
+
+{% if event.status == 'draft' and is_manager %}
+  <div class="notice"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>This event is a draft. Only you can see it until you publish it.</div>
+{% endif %}
+
+<div class="detail">
+  <article>
+    {% if event.banner %}
+      <div class="hero-media"><img src="{{ event.banner.url }}" alt=""></div>
+    {% else %}
+      <div class="hero-media tone-{% include 'partials/tone.html' %}">
+        <div class="leaf-big"><span>{{ event.start_at|date:"F" }}</span><strong>{{ event.start_at|date:"j" }}</strong></div>
+      </div>
+    {% endif %}
+
+    <div class="ev-tags">
+      <span class="tag">{{ event.category.name }}</span>
+      <span class="pill pill-{{ event.status }}">{{ event.get_status_display }}</span>
+      {% if event.has_ended %}<span class="pill pill-finished">Finished</span>{% endif %}
+    </div>
+    <h1>{{ event.title }}</h1>
+
+    <dl class="facts">
+      <div>
+        <dt><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>When</dt>
+        <dd>
+          {{ event.start_at|date:"l, F j, Y" }}
+          <span class="sub">
+            {% if event.end_at|date:"Ymd" != event.start_at|date:"Ymd" %}
+              {{ event.start_at|date:"H:i" }} to {{ event.end_at|date:"M j, H:i" }}
+            {% else %}
+              {{ event.start_at|date:"H:i" }} to {{ event.end_at|date:"H:i" }}
+            {% endif %}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Where</dt>
+        <dd>{{ event.location }}</dd>
+      </div>
+      <div>
+        <dt><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Organizer</dt>
+        <dd>{{ event.organizer.get_full_name|default:event.organizer.username }}</dd>
+      </div>
+    </dl>
+
+    <div class="prose">{{ event.description|linebreaks }}</div>
+
+  </article>
+
+  <aside class="aside">
+    <div class="ticket">
+      <div class="tk-top">
+        <div class="tk-price">{% if event.price == 0 %}Free{% else %}{{ event.price|floatformat:"-2g" }}{% endif %}</div>
+        <div class="meter" role="img" aria-label="{{ seats_left }} of {{ event.capacity }} seats left"><span style="width: {% widthratio seats_left event.capacity 100 %}%"></span></div>
+        <p class="tk-seats"><strong>{{ seats_left }}</strong> of {{ event.capacity }} seats left</p>
+      </div>
+
+      <div class="tk-bottom">
+        {% if registration and registration.status != 'cancelled' %}
+          {% if registration.status == 'confirmed' %}
+            <p class="state state-ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>You are registered</p>
+            <a class="btn btn-primary btn-block" href="{% url 'registrations:ticket' registration.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>View your ticket</a>
+          {% else %}
+            <p class="state state-wait"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>You are on the waitlist</p>
+            <p class="tk-note">We will email you if a seat opens up.</p>
+          {% endif %}
+        {% elif can_register %}
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'registrations:register' event.slug %}">
+              {% csrf_token %}
+              <label class="sr-only" for="code">Discount code</label>
+              <input class="input" id="code" name="code" placeholder="Discount code (optional)" autocomplete="off">
+              <button class="btn btn-primary btn-block">{% if seats_left %}Register{% else %}Join the waitlist{% endif %}</button>
+            </form>
+          {% else %}
+            <a class="btn btn-primary btn-block" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to register</a>
+          {% endif %}
+        {% else %}
+          <p class="state state-closed"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Registration is closed</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if is_manager %}
+    <div class="tools">
+      <h2>Organizer tools</h2>
+      <a class="tool-link" href="{% url 'events:edit' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit event</a>
+      <a class="tool-link" href="{% url 'events:codes' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>Discount codes</a>
+      <a class="tool-link" href="{% url 'events:report' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Report and attendees</a>
+      <a class="tool-link" href="{% url 'registrations:check_in' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Check-in</a>
+      {% if event.status == 'draft' %}
+        <form method="post" action="{% url 'events:publish' event.slug %}">{% csrf_token %}<button class="btn btn-success btn-block">Publish event</button></form>
+      {% endif %}
+      {% if event.status == 'published' %}
+        <form method="post" action="{% url 'events:cancel' event.slug %}" onsubmit="return confirm('Cancel this event? New registrations will be closed.');">{% csrf_token %}<button class="btn btn-danger btn-block">Cancel event</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </aside>
+
+  <section class="reviews">
+    <h2>Reviews</h2>
+    {% if avg %}
+      <div class="avg">
+        <strong>{{ avg|floatformat:1 }}</strong>
+        <svg class="icon icon-fill" aria-hidden="true"><use href="#i-star"/></svg>
+        <span>out of 5</span>
+      </div>
+    {% endif %}
+    {% for r in reviews %}
+      <div class="review">
+        <span class="avatar" aria-hidden="true">{{ r.registration.user.username|slice:":1"|upper }}</span>
+        <div>
+          <div class="review-head">
+            <strong>{{ r.registration.user.username }}</strong>
+            <span class="stars" role="img" aria-label="{{ r.rating }} out of 5">
+              {% for i in "12345" %}<svg class="icon icon-fill{% if forloop.counter > r.rating %} off{% endif %}" aria-hidden="true"><use href="#i-star"/></svg>{% endfor %}
+            </span>
+          </div>
+          {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="lead" style="margin-top:12px">No reviews yet. People who attend can review after the event ends.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

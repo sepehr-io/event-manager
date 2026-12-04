@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Check-in | Event Manager{% endblock %}
+{% block content %}
+<div class="checkin">
+  <a class="back-link" href="{% url 'events:report' event.slug %}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back to report</a>
+  <div class="side-card">
+    <h1>Check-in</h1>
+    <p class="lead">{{ event.title }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <label class="sr-only" for="code">Ticket code</label>
+      <input class="input scan" id="code" name="code" placeholder="Scan or type the ticket code" autofocus autocomplete="off" spellcheck="false">
+      <button class="btn btn-primary btn-block"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Check in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

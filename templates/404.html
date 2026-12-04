@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found | Event Manager{% endblock %}
+{% block content %}
+<section class="state-page">
+  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+  <h1>We could not find that page</h1>
+  <p>The link may be wrong, or the event is still a draft or has been removed.</p>
+  <a class="btn btn-primary" href="{% url 'events:list' %}">Browse events</a>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}No access | Event Manager{% endblock %}
+{% block content %}
+<section class="state-page">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+  <h1>You do not have access to this page</h1>
+  <p>This page is for the event organizer. If you think this is a mistake, log in with the organizer account.</p>
+  <a class="btn btn-primary" href="{% url 'events:list' %}">Browse events</a>
+</section>
+{% endblock %}
