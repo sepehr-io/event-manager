@@ -6,7 +6,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator
 from django.db import models
 from django.utils import timezone
-
+from io import BytesIO
+import qrcode
 
 class Registration(models.Model):
     class Status(models.TextChoices):
@@ -90,3 +91,8 @@ class Ticket(models.Model):
             raise ValidationError('Ticket has already been used')
         self.checked_in_at = timezone.now()
         self.save(update_fields=['checked_in_at'])
+
+    def qr_png(self):
+        buffer = BytesIO()
+        qrcode.make(self.code).save(buffer, format='PNG')
+        return buffer.getvalue()
