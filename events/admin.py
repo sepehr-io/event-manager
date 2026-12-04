@@ -15,3 +15,8 @@ class EventAdmin(admin.ModelAdmin):
     list_filter = ('status', 'category')
     search_fields = ('title', 'location')
     inlines = [DiscountCodeInline]
+
+
+@admin.action(description="Hide selected events (set back to draft)")
+def hide_events(modeladmin, request, queryset):
+    queryset.filter(status=Event.Status.PUBLISHED).update(status=Event.Status.DRAFT)
